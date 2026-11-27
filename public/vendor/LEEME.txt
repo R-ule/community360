@@ -1,0 +1,2 @@
+chart.umd.min.js: Chart.js 4.6.2 (licencia MIT, ver chart.js.LICENSE.md).
+Copiado desde node_modules/chart.js con "npm run vendor". No editar a mano.

@@ -1,0 +1,123 @@
+/* Community360 · estilos del inicio de sesión. Mismo tema claro suave que el panel (public/css/dashboard.css).
+   TODOS los colores viven en :root. Movimiento corto y con ease-out; con prefers-reduced-motion no hay animaciones. */
+:root {
+  --bg: #EEF2F7;
+  --bg2: #E6ECF5;
+  --surface: #FAFBFD;
+  --surface2: #E9EEF5;
+  --line: #D5DDE8;
+  --borde-tenue: rgba(23, 33, 49, 0.06);
+  --text: #172131;
+  --muted: #526175;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --on-accent: #FFFFFF;
+  --acento-tenue: rgba(37, 99, 235, 0.07);
+  --anillo: rgba(37, 99, 235, 0.22);
+  --error-fondo: #FBEAE2;
+  --error-texto: #8F2F06;
+  --sombra: 0 1px 2px rgba(23, 33, 49, 0.05), 0 8px 24px rgba(23, 33, 49, 0.06);
+  --sombra-tarjeta: 0 4px 10px rgba(23, 33, 49, 0.06), 0 24px 56px rgba(23, 33, 49, 0.12);
+  --radio: 20px;
+  --radio-chico: 12px;
+  --rapido: 180ms;
+  --salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --fuente: system-ui, "Segoe UI Variable", "Inter", sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--fuente);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Login ---------- */
+.pagina-login { display: flex; align-items: center; justify-content: center; padding: 16px; }
+
+.tarjeta-login {
+  width: 100%;
+  max-width: 400px;
+  background: linear-gradient(145deg, var(--acento-tenue) 0%, transparent 60%), var(--surface);
+  border: 1px solid var(--borde-tenue);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-tarjeta);
+  padding: 40px 32px 36px;
+  animation: aparecer 420ms var(--salida) both;
+}
+@keyframes aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.marca { margin: 0; font-size: 1.7rem; font-weight: 750; letter-spacing: -0.02em; }
+.marca span { color: var(--accent); }
+.subtitulo { margin: 6px 0 28px; color: var(--muted); }
+
+form { display: flex; flex-direction: column; }
+label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+
+input {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid transparent;
+  border-radius: var(--radio-chico);
+  min-height: 46px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  width: 100%;
+  transition: background-color var(--rapido) var(--salida), border-color var(--rapido) var(--salida), box-shadow var(--rapido) var(--salida);
+}
+input:hover { border-color: var(--line); }
+input:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 4px var(--anillo); }
+
+.mensaje-error {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: var(--radio-chico);
+  background: var(--error-fondo);
+  color: var(--error-texto);
+  font-size: 14px;
+}
+.mensaje-error[hidden] { display: none; }
+
+button { font: inherit; cursor: pointer; border-radius: var(--radio-chico); }
+button:disabled { opacity: 0.65; cursor: wait; }
+
+.boton-primario {
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+  min-height: 46px;
+  padding: 0 18px;
+  transition: background-color var(--rapido) var(--salida), box-shadow var(--rapido) var(--salida), transform 150ms var(--salida);
+}
+.boton-primario:hover:not(:disabled) { background: var(--accent-hover); box-shadow: var(--sombra); transform: translateY(-1px); }
+.boton-primario:active:not(:disabled) { transform: translateY(0) scale(0.98); box-shadow: none; }
+
+.boton-secundario {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  padding: 7px 14px;
+  transition: border-color var(--rapido) var(--salida), color var(--rapido) var(--salida);
+}
+.boton-secundario:hover { border-color: var(--accent); color: var(--accent); }
+
+/* El panel (dashboard) usa su propia hoja: public/css/dashboard.css. */
+
+@media (max-width: 480px) {
+  .tarjeta-login { padding: 28px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

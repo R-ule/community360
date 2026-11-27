@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Community360 · Usuarios</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/interacciones.css">
+  <link rel="stylesheet" href="/css/fichas.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <h1 class="marca">Community<span>360</span></h1>
+      <nav class="cabecera-nav" aria-label="Secciones">
+        <a href="/dashboard">Panel</a>
+        <a href="/interacciones">Interacciones</a>
+        <a href="/usuarios" aria-current="page">Usuarios</a>
+        <a href="/cuarentena">Cuarentena</a>
+        <a href="/bitacora">Bitácora</a>
+      </nav>
+      <div class="cabecera-acciones">
+        <span class="usuario">
+          <span id="usuario-actual" class="usuario-nombre">Cargando…</span>
+          <span id="rol-actual" class="rol"></span>
+        </span>
+        <button id="btn-salir" type="button" class="boton boton-fantasma">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="aviso-sesion" class="aviso-sesion" role="alert" hidden>
+    <p id="aviso-sesion-texto"></p>
+    <a class="boton" href="/login">Ir al inicio de sesión</a>
+  </div>
+
+  <main id="contenido" class="contenido">
+    <section class="banda" aria-labelledby="titulo-usuarios">
+      <div class="banda-cabecera">
+        <h2 id="titulo-usuarios">Ficha de usuario</h2>
+        <span class="banda-nota">Solo lectura. Busca por ID o por alias.</span>
+      </div>
+
+      <article class="tarjeta">
+        <form id="form-buscar" class="busqueda" novalidate>
+          <div class="campo">
+            <label for="q">ID o alias</label>
+            <input id="q" type="text" minlength="2" maxlength="50" placeholder="U000001 o PixelZac" autocomplete="off">
+          </div>
+          <button type="submit" class="boton">Buscar</button>
+        </form>
+        <p id="buscar-error" class="filtro-error" role="status" hidden></p>
+        <ul id="resultados" class="resultados" hidden></ul>
+      </article>
+
+      <p id="ficha-vacia" class="estado-texto">Elige un usuario para ver su ficha.</p>
+
+      <div id="ficha" hidden>
+        <article class="tarjeta ficha-cabecera">
+          <div>
+            <h3 id="f-alias" class="ficha-alias"></h3>
+            <p id="f-id" class="sub"></p>
+          </div>
+          <div id="f-chips" class="chips-ficha"></div>
+        </article>
+
+        <div id="f-kpis" class="mini-kpis"></div>
+
+        <div class="rejilla-ficha">
+          <article class="tarjeta">
+            <h3 class="titulo-tarjeta">Por canal</h3>
+            <div class="tabla-scroll">
+              <table class="tabla tabla-compacta">
+                <caption class="solo-lector">Interacciones del usuario por canal</caption>
+                <thead><tr><th scope="col">Canal</th><th scope="col">Interacciones</th><th scope="col">Sentimiento</th></tr></thead>
+                <tbody id="f-canales"></tbody>
+              </table>
+            </div>
+            <p id="f-canales-vacio" class="estado-texto" hidden>Este usuario no tiene interacciones.</p>
+          </article>
+
+          <article class="tarjeta">
+            <h3 class="titulo-tarjeta">Tendencia mensual (últimos 6 meses con actividad)</h3>
+            <ul id="f-tendencia" class="tendencia"></ul>
+            <p id="f-tendencia-vacia" class="estado-texto" hidden>Sin actividad que mostrar.</p>
+          </article>
+        </div>
+
+        <article class="tarjeta">
+          <h3 class="titulo-tarjeta">Datos del padrón</h3>
+          <dl id="f-padron" class="datos datos-ficha"></dl>
+        </article>
+
+        <article class="tarjeta">
+          <div class="lista-cabecera">
+            <h3 class="titulo-tarjeta">Últimas interacciones</h3>
+            <div class="acciones-ficha">
+              <a id="f-ver-todas" class="boton boton-secundario" href="/interacciones">Ver todas</a>
+              <a id="f-exportar" class="boton boton-secundario" href="/api/exportar/interacciones.csv" download>Exportar CSV</a>
+            </div>
+          </div>
+          <div class="tabla-scroll">
+            <table class="tabla" id="f-tabla">
+              <caption class="solo-lector">Últimas interacciones del usuario</caption>
+              <thead><tr><th scope="col">ID</th><th scope="col">Fecha</th><th scope="col">Canal</th><th scope="col">Tema</th><th scope="col">Sentimiento</th><th scope="col">Texto</th></tr></thead>
+              <tbody id="f-recientes"></tbody>
+            </table>
+          </div>
+          <p id="f-recientes-vacio" class="estado-texto" hidden>Sin interacciones.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/usuarios.js"></script>
+</body>
+</html>

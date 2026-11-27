@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Community360 · Bitácora</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/interacciones.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <h1 class="marca">Community<span>360</span></h1>
+      <nav class="cabecera-nav" aria-label="Secciones">
+        <a href="/dashboard">Panel</a>
+        <a href="/interacciones">Interacciones</a>
+        <a href="/usuarios">Usuarios</a>
+        <a href="/cuarentena">Cuarentena</a>
+        <a href="/bitacora" aria-current="page">Bitácora</a>
+      </nav>
+      <div class="cabecera-acciones">
+        <span class="usuario">
+          <span id="usuario-actual" class="usuario-nombre">Cargando…</span>
+          <span id="rol-actual" class="rol"></span>
+        </span>
+        <button id="btn-salir" type="button" class="boton boton-fantasma">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="aviso-sesion" class="aviso-sesion" role="alert" hidden>
+    <p id="aviso-sesion-texto"></p>
+    <a class="boton" href="/login">Ir al inicio de sesión</a>
+  </div>
+
+  <main id="contenido" class="contenido">
+    <section class="banda" aria-labelledby="titulo-bitacora">
+      <div class="banda-cabecera">
+        <h2 id="titulo-bitacora">Bitácora de cambios</h2>
+        <span id="nota-rol" class="banda-nota"></span>
+      </div>
+
+      <article class="tarjeta">
+        <form id="filtros" class="filtros" novalidate>
+          <div class="campo">
+            <label for="f-operacion">Operación</label>
+            <select id="f-operacion">
+              <option value="">Todas</option>
+              <option value="creada">Creadas</option>
+              <option value="modificada">Modificadas</option>
+              <option value="eliminada">Eliminadas</option>
+              <option value="restaurada">Restauradas (deshacer)</option>
+              <option value="revertida">Revertidas (deshacer)</option>
+              <option value="anulada">Anuladas (deshacer)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="f-interaccion">ID de interacción</label>
+            <input id="f-interaccion" type="text" maxlength="20" placeholder="I0000123" autocomplete="off">
+          </div>
+          <div class="acciones-filtro">
+            <button type="submit" class="boton">Buscar</button>
+            <button id="btn-limpiar" type="button" class="boton boton-secundario">Limpiar</button>
+          </div>
+        </form>
+        <p id="filtro-error" class="filtro-error" role="status" hidden></p>
+      </article>
+
+      <article class="tarjeta" id="tarjeta-lista" data-estado="cargando">
+        <div class="lista-cabecera">
+          <p id="resumen" class="respuesta" role="status" aria-live="polite">Cargando…</p>
+          <button id="btn-recargar" type="button" class="boton boton-secundario">Actualizar</button>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla" id="tabla">
+            <caption class="solo-lector">Cambios recientes en las interacciones, del más reciente al más antiguo</caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Quién</th>
+                <th scope="col">Operación</th>
+                <th scope="col">Interacción</th>
+                <th scope="col">Qué pasó</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="solo-lector">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+        <p id="vacio" class="estado-texto" hidden>Aún no hay cambios registrados con esos filtros. Aparecerán aquí cuando se cree, edite o elimine una interacción.</p>
+        <div class="paginacion">
+          <button id="btn-anterior" type="button" class="boton boton-secundario">Anterior</button>
+          <span id="pagina-texto" class="sub" role="status" aria-live="polite"></span>
+          <button id="btn-siguiente" type="button" class="boton boton-secundario">Siguiente</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Detalle de una entrada -->
+  <dialog id="dlg-detalle" class="dialogo" aria-labelledby="detalle-titulo">
+    <h2 id="detalle-titulo">Detalle del cambio</h2>
+    <dl id="detalle-datos" class="datos"></dl>
+    <div class="dialogo-acciones">
+      <button id="detalle-cerrar" type="button" class="boton boton-secundario">Cerrar</button>
+    </div>
+  </dialog>
+
+  <!-- Confirmación de deshacer (solo admin) -->
+  <dialog id="dlg-confirmar" class="dialogo" aria-labelledby="confirmar-titulo">
+    <h2 id="confirmar-titulo">¿Deshacer este cambio?</h2>
+    <p id="confirmar-explica" class="advertencia"></p>
+    <dl id="confirmar-datos" class="datos"></dl>
+    <p id="confirmar-error" class="filtro-error" role="alert" hidden></p>
+    <div class="dialogo-acciones">
+      <button id="confirmar-cancelar" type="button" class="boton boton-secundario">Cancelar</button>
+      <button id="confirmar-deshacer" type="button" class="boton">Deshacer cambio</button>
+    </div>
+  </dialog>
+
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+
+  <script type="module" src="/js/bitacora.js"></script>
+</body>
+</html>

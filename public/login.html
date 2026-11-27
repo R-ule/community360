@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Community360 · Iniciar sesión</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body class="pagina-login">
+  <main class="tarjeta-login">
+    <h1 class="marca">Community<span>360</span></h1>
+    <p class="subtitulo">Inicia sesión para ver el panel</p>
+
+    <form id="form-login" novalidate>
+      <label for="usuario">Usuario o correo</label>
+      <input id="usuario" name="usuario" type="text" autocomplete="username" maxlength="50" required autofocus>
+
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+
+      <p id="mensaje-error" class="mensaje-error" role="alert" aria-live="polite" hidden></p>
+
+      <button id="btn-entrar" type="submit" class="boton-primario">Entrar</button>
+    </form>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

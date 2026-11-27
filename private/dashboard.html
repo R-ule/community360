@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Community360 · Panel</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <h1 class="marca">Community<span>360</span></h1>
+      <nav class="cabecera-nav" aria-label="Secciones">
+        <a href="/dashboard" aria-current="page">Panel</a>
+        <a href="/interacciones">Interacciones</a>
+        <a href="/usuarios">Usuarios</a>
+        <a href="/cuarentena">Cuarentena</a>
+        <a href="/bitacora">Bitácora</a>
+      </nav>
+      <span class="mostrando-canal mostrando-cabecera" hidden>Mostrando solo: <strong class="mostrando-nombre"></strong>
+        <button id="btn-restablecer" type="button" class="boton-restablecer">Restablecer</button></span>
+      <div class="cabecera-acciones">
+        <span id="chip-conexion" class="chip chip-aviso" role="status" aria-live="polite">
+          <span class="punto" aria-hidden="true"></span><span id="chip-texto">Conectando…</span>
+        </span>
+        <span class="usuario">
+          <span id="usuario-actual" class="usuario-nombre">Cargando…</span>
+          <span id="rol-actual" class="rol"></span>
+        </span>
+        <button id="btn-salir" type="button" class="boton boton-fantasma">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="aviso-sesion" class="aviso-sesion" role="alert" hidden>
+    <p id="aviso-sesion-texto"></p>
+    <a class="boton" href="/login">Ir al inicio de sesión</a>
+  </div>
+
+  <main id="contenido" class="contenido">
+
+    <!-- ================= BANDA 1 · AHORA (WebSocket) ================= -->
+    <section class="banda" aria-labelledby="titulo-ahora">
+      <div class="banda-cabecera">
+        <h2 id="titulo-ahora">Ahora</h2>
+        <span class="insignia insignia-vivo"><span class="punto" aria-hidden="true"></span>EN VIVO</span>
+        <span class="mostrando-canal" hidden>Mostrando solo: <strong class="mostrando-nombre"></strong>
+          <button type="button" class="boton-restablecer">Restablecer</button></span>
+        <p class="banda-nota">Se actualiza solo, sin recargar, cada vez que cambian los datos.</p>
+      </div>
+
+      <div id="banda-vivo" class="banda-contenido">
+        <div class="rejilla rejilla-kpi">
+          <article class="tarjeta tarjeta-protagonista" data-vivo="total" data-estado="cargando" data-esqueleto="cifra">
+            <h3 class="etiqueta-tarjeta">
+              <svg class="icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Interacciones
+            </h3>
+            <div class="cuerpo">
+              <p id="kpi-total" class="cifra">—</p>
+              <p id="kpi-total-sub" class="sub">en total</p>
+            </div>
+            <div class="estado-tarjeta"></div>
+          </article>
+
+          <article class="tarjeta tarjeta-protagonista" data-vivo="sentimiento" data-estado="cargando" data-esqueleto="cifra">
+            <h3 class="etiqueta-tarjeta">
+              <svg class="icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 14.2c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.8h.01M15 9.8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Sentimiento promedio
+            </h3>
+            <div class="cuerpo">
+              <p class="cifra-linea"><span id="kpi-sent" class="cifra">—</span> <span id="kpi-sent-palabra" class="palabra"></span></p>
+              <div id="kpi-escala" class="escala" role="img" aria-label="Sin datos de sentimiento">
+                <span class="escala-barra"></span>
+                <span id="kpi-marcador" class="escala-marcador"></span>
+              </div>
+              <div class="escala-etiquetas" aria-hidden="true"><span>−1</span><span>0</span><span>+1</span></div>
+            </div>
+            <div class="estado-tarjeta"></div>
+          </article>
+
+          <article class="tarjeta" data-vivo="24h" data-estado="cargando" data-esqueleto="cifra">
+            <h3 class="etiqueta-tarjeta">
+              <svg class="icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Últimas 24 horas
+            </h3>
+            <div class="cuerpo">
+              <p id="kpi-24h" class="cifra">—</p>
+              <p id="kpi-24h-sub" class="sub">interacciones nuevas</p>
+            </div>
+            <div class="estado-tarjeta"></div>
+          </article>
+        </div>
+
+        <div class="rejilla rejilla-media">
+          <!-- Filtro de canal: los chips viven en esta tarjeta (control de vista, no modifica datos) -->
+          <article class="tarjeta tarjeta-canales" aria-labelledby="titulo-canales">
+            <div class="tarjeta-cabecera">
+              <h3 id="titulo-canales" class="etiqueta-tarjeta">Interacciones por canal</h3>
+            </div>
+            <div id="filtro-chips" class="chips" role="group" aria-label="Filtrar el panel por canal">
+              <button type="button" class="chip-filtro" data-canal="" aria-pressed="true">Todos</button>
+            </div>
+            <span id="filtro-error" class="filtro-error" role="status" hidden></span>
+            <p class="nota nota-arriba">Elige un canal arriba o pulsa su barra.</p>
+            <div id="zona-canales" class="zona" data-estado="cargando" data-esqueleto="barras">
+              <div class="cuerpo">
+                <div id="canales" class="barras" role="group" aria-label="Interacciones por canal">
+                  <p class="estado-texto">Esperando datos…</p>
+                </div>
+              </div>
+              <div class="estado-tarjeta"></div>
+            </div>
+          </article>
+
+          <article class="tarjeta">
+            <h3 class="etiqueta-tarjeta">Actividad reciente</h3>
+            <ol id="feed" class="feed" aria-live="polite" aria-relevant="additions">
+              <li class="vacio">Aún no hay actividad en esta sesión. Los cambios hechos desde Postman aparecerán aquí.</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BANDA 2 · PARA DECIDIR (REST) ================= -->
+    <section class="banda" aria-labelledby="titulo-decidir">
+      <div class="banda-cabecera">
+        <h2 id="titulo-decidir">Para decidir</h2>
+        <span class="insignia">HISTÓRICO</span>
+        <span class="mostrando-canal" hidden>Mostrando solo: <strong class="mostrando-nombre"></strong>
+          <button type="button" class="boton-restablecer">Restablecer</button></span>
+        <span class="estado-carga" role="status" hidden>Actualizando…</span>
+        <span class="banda-meta">Última carga <time id="ultima-carga">—</time></span>
+        <button id="btn-actualizar" type="button" class="boton" aria-busy="false">Actualizar datos</button>
+      </div>
+
+      <div class="rejilla rejilla-kpi">
+        <div class="decision" data-seccion="riesgo" data-estado="cargando" data-esqueleto="cifra">
+          <button id="btn-riesgo" type="button" class="tarjeta tarjeta-boton" aria-expanded="false" aria-controls="panel-riesgo">
+            <span class="tarjeta-titulo">
+              <svg class="icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.8-3.4 3.4-5.2 6.5-5.2 1.3 0 2.5.3 3.5.9M15.5 16.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              ¿A quién podemos perder?
+            </span>
+            <span class="cuerpo">
+              <span id="riesgo-cifra" class="cifra">—</span>
+              <span id="riesgo-texto" class="respuesta"></span>
+              <span id="riesgo-sub" class="sub"></span>
+            </span>
+            <span class="ver-detalle">Ver detalle
+              <svg class="chevron chevron-abajo" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <div class="estado-tarjeta"></div>
+          <div id="panel-riesgo" class="panel-detalle" role="region" aria-labelledby="btn-riesgo" tabindex="0" hidden>
+            <p class="panel-titulo">Usuarios en riesgo por tiempo sin actividad</p>
+            <ul id="riesgo-tramos" class="panel-lista"><li class="estado-texto">Cargando…</li></ul>
+            <p class="panel-titulo">Resumen</p>
+            <ul id="riesgo-resumen" class="panel-lista"></ul>
+          </div>
+        </div>
+
+        <div class="decision" data-seccion="moderacion" data-estado="cargando" data-esqueleto="cifra">
+          <button id="btn-moderacion" type="button" class="tarjeta tarjeta-boton" aria-expanded="false" aria-controls="panel-moderacion">
+            <span class="tarjeta-titulo">
+              <svg class="icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.2v3.6M12 14.2h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              ¿Qué tema necesita moderación?
+            </span>
+            <span class="cuerpo">
+              <span id="moderacion-cifra" class="cifra cifra-texto">—</span>
+              <span id="moderacion-texto" class="respuesta"></span>
+              <span id="moderacion-sub" class="sub"></span>
+            </span>
+            <span class="ver-detalle">Ver detalle
+              <svg class="chevron chevron-abajo" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <div class="estado-tarjeta"></div>
+          <div id="panel-moderacion" class="panel-detalle" role="region" aria-labelledby="btn-moderacion" tabindex="0" hidden>
+            <p class="panel-titulo">Temas con más mensajes negativos (top 5)</p>
+            <ol id="moderacion-top" class="panel-lista"><li class="estado-texto">Cargando…</li></ol>
+            <p class="nota">Negativo: sentimiento menor a −0.05. Solo temas con al menos 5 interacciones.</p>
+          </div>
+        </div>
+
+        <div class="decision" data-seccion="evento" data-estado="cargando" data-esqueleto="cifra">
+          <button id="btn-evento" type="button" class="tarjeta tarjeta-boton" aria-expanded="false" aria-controls="panel-evento">
+            <span class="tarjeta-titulo">
+              <svg class="icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              ¿Dónde hacemos un evento?
+            </span>
+            <span class="cuerpo">
+              <span id="evento-cifra" class="cifra cifra-texto">—</span>
+              <span id="evento-texto" class="respuesta"></span>
+              <span id="evento-sub" class="sub"></span>
+            </span>
+            <span class="nota">Solo cuenta a quienes aceptaron compartir su ubicación.</span>
+            <span class="ver-detalle">Ver detalle
+              <svg class="chevron chevron-abajo" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <div class="estado-tarjeta"></div>
+          <div id="panel-evento" class="panel-detalle" role="region" aria-labelledby="btn-evento" tabindex="0" hidden>
+            <div class="pestanas" role="tablist" aria-label="Agrupar usuarios por">
+              <button id="tab-paises" type="button" class="pestana" role="tab" aria-selected="true" aria-controls="evento-paises">Países</button>
+              <button id="tab-estados" type="button" class="pestana" role="tab" aria-selected="false" aria-controls="evento-estados" tabindex="-1">Estados</button>
+            </div>
+            <div id="evento-paises" class="pestana-panel" role="tabpanel" aria-labelledby="tab-paises">
+              <p class="panel-titulo">Países con más usuarios (top 5)</p>
+              <p id="evento-paises-aviso" class="panel-aviso" hidden></p>
+              <ol id="evento-paises-lista" class="panel-lista"><li class="estado-texto">Cargando…</li></ol>
+            </div>
+            <div id="evento-estados" class="pestana-panel" role="tabpanel" aria-labelledby="tab-estados" hidden>
+              <p class="panel-titulo">Estados con más usuarios (top 5)</p>
+              <ol id="evento-top" class="panel-lista"><li class="estado-texto">Cargando…</li></ol>
+            </div>
+            <p id="evento-total" class="panel-pie"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BANDA 3 · HISTORIAL (REST) ================= -->
+    <section class="banda" aria-labelledby="titulo-historial">
+      <div class="banda-cabecera">
+        <h2 id="titulo-historial">Historial</h2>
+        <span class="insignia">HISTÓRICO</span>
+        <span class="mostrando-canal" hidden>Mostrando solo: <strong class="mostrando-nombre"></strong>
+          <button type="button" class="boton-restablecer">Restablecer</button></span>
+        <span class="estado-carga" role="status" hidden>Actualizando…</span>
+      </div>
+
+      <div class="historial">
+        <div class="rejilla rejilla-historial">
+          <article class="tarjeta" data-seccion="temas" data-estado="cargando" data-esqueleto="grafica">
+            <h3 class="etiqueta-tarjeta">Temas con más actividad</h3>
+            <div class="cuerpo">
+              <div class="lienzo"><canvas id="g-temas" role="img" aria-label="Temas con más actividad: cargando"></canvas></div>
+            </div>
+            <div class="estado-tarjeta"></div>
+          </article>
+
+          <article class="tarjeta" data-seccion="sentimiento" data-estado="cargando" data-esqueleto="grafica">
+            <h3 class="etiqueta-tarjeta">Sentimiento</h3>
+            <div class="cuerpo">
+              <div class="dona">
+                <div class="lienzo lienzo-dona">
+                  <canvas id="g-sentimiento" role="img" aria-label="Sentimiento: cargando"></canvas>
+                  <div class="dona-centro" aria-hidden="true"><strong id="dona-total">—</strong><span>interacciones</span></div>
+                </div>
+                <ul id="leyenda-sentimiento" class="leyenda"></ul>
+              </div>
+              <p class="nota">Positivo ≥ +0.05 · Neutro entre −0.05 y +0.05 · Negativo ≤ −0.05</p>
+            </div>
+            <div class="estado-tarjeta"></div>
+          </article>
+        </div>
+
+        <!-- Actividad: dos vistas en el mismo espacio (por día / por hora), con fundido cruzado -->
+        <article class="tarjeta tarjeta-ancha" aria-labelledby="titulo-actividad">
+          <div class="tarjeta-cabecera">
+            <div>
+              <h3 id="titulo-actividad" class="etiqueta-tarjeta">Actividad por día · últimos 30 días</h3>
+              <span class="puntos-vista" aria-hidden="true"><span class="punto-vista activo"></span><span class="punto-vista"></span></span>
+              <span id="vista-posicion" class="solo-lector">Vista 1 de 2</span>
+            </div>
+            <button id="btn-vista" type="button" class="boton boton-secundario boton-vista" aria-controls="vista-dia vista-hora">
+              <svg id="chevron-izq" class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" hidden><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="btn-vista-texto">Ver por hora</span>
+              <svg id="chevron-der" class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div class="vistas">
+            <div id="vista-dia" class="vista" data-seccion="dias" data-estado="cargando" data-esqueleto="grafica" role="region" aria-label="Actividad por día, últimos 30 días">
+              <div class="cuerpo">
+                <p id="dias-resumen" class="respuesta"></p>
+                <div class="lienzo"><canvas id="g-dias" role="img" aria-label="Actividad por día: cargando"></canvas></div>
+              </div>
+              <div class="estado-tarjeta"></div>
+            </div>
+
+            <div id="vista-hora" class="vista" data-seccion="calor" data-estado="cargando" data-esqueleto="grafica" role="region" aria-label="¿Cuándo participa la comunidad? Mapa de calor por día y hora" hidden>
+              <div class="cuerpo">
+                <p id="calor-pico" class="respuesta"></p>
+                <div class="calor-scroll">
+                  <div id="calor" class="calor" role="img" aria-label="Mapa de calor: cargando"></div>
+                </div>
+                <div class="calor-leyenda" aria-hidden="true">
+                  <span>Menos</span>
+                  <span class="calor-celda nivel-0"></span><span class="calor-celda nivel-1"></span><span class="calor-celda nivel-2"></span><span class="calor-celda nivel-3"></span><span class="calor-celda nivel-4"></span>
+                  <span>Más</span>
+                </div>
+                <p class="nota">Horas en UTC (la hora del centro de México es UTC − 6).</p>
+              </div>
+              <div class="estado-tarjeta"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

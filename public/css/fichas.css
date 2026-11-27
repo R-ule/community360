@@ -1,0 +1,110 @@
+/* Community360 · fichas de usuario y cuarentena. Solo var(--…) de dashboard.css: ningún color suelto. */
+
+.tarjeta .titulo-tarjeta, .dialogo .titulo-tarjeta { display: block; font-size: 15px; font-weight: 750; letter-spacing: 0.01em; margin-bottom: 12px; color: var(--text); }
+.lista-cabecera .titulo-tarjeta { margin-bottom: 0; }
+.tarjeta .ficha-alias { display: block; font-size: 22px; font-weight: 750; letter-spacing: -0.01em; color: var(--text); }
+
+/* Buscador */
+.busqueda { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.busqueda .campo { flex: 1 1 260px; }
+.busqueda .boton { min-height: 44px; }
+.resultados { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.resultado {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--transparente);
+  border-radius: var(--radio-chico);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background-color var(--rapido) var(--salida), border-color var(--rapido) var(--salida), transform var(--rapido) var(--salida);
+}
+.resultado:hover { background: var(--chip-hover); border-color: var(--line); transform: translateY(-1px); }
+.resultado strong { font-weight: 700; }
+.resultado span { color: var(--muted); font-size: 13px; }
+
+/* Cabecera de la ficha */
+.ficha-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.chips-ficha { display: flex; flex-wrap: wrap; gap: 8px; }
+.etiqueta-ficha {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.etiqueta-ok { border-color: var(--ok); }
+.etiqueta-alerta { border-color: var(--neg); color: var(--neg); }
+.etiqueta-aviso { border-color: var(--warn); color: var(--warn); }
+
+/* Cifras */
+.mini-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
+.mini-kpi {
+  background: var(--surface);
+  border: 1px solid var(--borde-tenue);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 16px 18px;
+  animation: aparecer 320ms var(--salida) both;
+}
+.mini-kpi .kpi-titulo { color: var(--muted); font-size: 13px; font-weight: 600; }
+.mini-kpi .kpi-cifra { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; overflow-wrap: anywhere; }
+.mini-kpi .kpi-nota { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.kpi-pos { color: var(--pos); }
+.kpi-neg { color: var(--neg); }
+
+.rejilla-ficha { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+.tabla-compacta { min-width: 0; }
+
+/* Tendencia: barra centrada en 0 (a la derecha positivo, a la izquierda negativo) */
+.tendencia { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tendencia li { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.tendencia .mes { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tendencia .detalle { color: var(--muted); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.barra-sent { position: relative; height: 10px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.barra-sent::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.barra-sent > span { position: absolute; top: 0; bottom: 0; border-radius: 999px; transition: width var(--datos) var(--salida); }
+.barra-pos { left: 50%; background: var(--pos); }
+.barra-neg { right: 50%; background: var(--neg); }
+
+.datos-ficha { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px 24px; }
+.datos-ficha > div { display: grid; gap: 2px; }
+.datos-ficha dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.acciones-ficha { display: flex; flex-wrap: wrap; gap: 8px; }
+.acciones-ficha .boton { min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; }
+a.boton { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+.enlace-usuario { color: var(--accent); font-weight: 600; text-decoration: none; }
+.enlace-usuario:hover { text-decoration: underline; }
+
+/* Cuarentena */
+.payload {
+  margin: 8px 0 0;
+  padding: 12px;
+  max-height: 240px;
+  overflow: auto;
+  background: var(--surface2);
+  border-radius: var(--radio-chico);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tabla .col-motivo { max-width: 260px; }
+.estado-rec { white-space: nowrap; font-size: 13px; font-weight: 650; }
+.estado-rec-si { color: var(--ok); }
+.estado-rec-no { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-kpi, .resultado, .barra-sent > span { animation: none; transition: none; }
+}
+
+@media (max-width: 520px) {
+  .tendencia li { grid-template-columns: 64px 1fr; }
+  .tendencia .detalle { grid-column: 1 / -1; text-align: left; }
+}

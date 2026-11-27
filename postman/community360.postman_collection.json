@@ -1,0 +1,1846 @@
+{
+  "info": {
+    "name": "Community360 · API (Fases 3 a 6)",
+    "description": "Colección de la API de Community360.\n\nVariables de colección: base_url (por defecto http://localhost:3000), usuarios y ids de ejemplo.\nSecretos: crea un entorno de Postman con admin_password y analista_password (tipo secret). Nunca se guardan en este archivo.\n\nLa sesión viaja en la cookie HttpOnly c360_token, que Postman guarda automáticamente en su cookie jar. Ejecuta las carpetas en orden (Collection Runner). La carpeta 3 crea y luego borra sus propias interacciones de prueba.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "usuario_admin",
+      "value": "admin"
+    },
+    {
+      "key": "usuario_analista",
+      "value": "analista"
+    },
+    {
+      "key": "id_usuario_con_consentimiento",
+      "value": "U000001"
+    },
+    {
+      "key": "id_usuario_sin_consentimiento",
+      "value": "U000004"
+    },
+    {
+      "key": "id_existente",
+      "value": "I0000054"
+    },
+    {
+      "key": "id_creada",
+      "value": ""
+    },
+    {
+      "key": "id_privacidad",
+      "value": ""
+    },
+    {
+      "key": "ws_url",
+      "value": "ws://localhost:3000/ws"
+    },
+    {
+      "key": "canal",
+      "value": "Telegram"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Sin sesión (401)",
+      "item": [
+        {
+          "name": "GET interacciones sin sesión → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST interacción sin sesión → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET resumen sin sesión → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/resumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "resumen"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Autenticación (admin)",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve usuario y rol', () => pm.expect(pm.response.json()).to.have.keys('usuario', 'rol'));",
+                  "pm.test('Emite cookie c360_token', () => pm.expect(pm.cookies.has('c360_token')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuario_admin}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "La contraseña se toma de la variable {{admin_password}}, que debes definir en un entorno de Postman (tipo secret). No se guarda en este archivo."
+          }
+        },
+        {
+          "name": "Sesión actual (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('id', 'usuario', 'rol'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Consulta",
+      "item": [
+        {
+          "name": "Listar interacciones (página 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('datos', 'pagina', 'limite', 'total'));",
+                  "pm.test('Máximo 20', () => pm.expect(pm.response.json().datos.length).to.be.at.most(20));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones?pagina=1&limite=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar con filtros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todas cumplen el filtro', () => pm.response.json().datos.forEach(x => { pm.expect(x.tema).to.eql('arte_comisiones'); pm.expect(x.canal).to.eql('Telegram'); pm.expect(x.sentimiento).to.be.at.least(0); }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones?tema=arte_comisiones&canal=Telegram&desde=2026-10-01&hasta=2026-11-30&sentimiento_min=0&sentimiento_max=1&limite=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ],
+              "query": [
+                {
+                  "key": "tema",
+                  "value": "arte_comisiones"
+                },
+                {
+                  "key": "canal",
+                  "value": "Telegram"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-10-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-11-30"
+                },
+                {
+                  "key": "sentimiento_min",
+                  "value": "0"
+                },
+                {
+                  "key": "sentimiento_max",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('id_interaccion', 'etiquetas', 'timestamp'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_existente}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_existente}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener id inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/I9999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "I9999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener id con formato inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Límite mayor a 100 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones?limite=500",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Catálogo de etiquetas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/etiquetas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etiquetas"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Administración (admin)",
+      "item": [
+        {
+          "name": "Crear interacción → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "const x = pm.response.json();",
+                  "pm.test('Cabecera Location', () => pm.expect(pm.response.headers.get('Location')).to.eql('/api/interacciones/' + x.id_interaccion));",
+                  "pm.test('Id con formato I + 7 dígitos', () => pm.expect(x.id_interaccion).to.match(/^I\\d{7,}$/));",
+                  "pm.test('longitud_texto calculada', () => pm.expect(x.longitud_texto).to.eql(x.texto.length));",
+                  "pm.collectionVariables.set('id_creada', x.id_interaccion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear con usuario sin consentimiento → geografía NULL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 201', () => pm.response.to.have.status(201));",
+                  "const x = pm.response.json();",
+                  "pm.test('pais/estado/ciudad en null', () => { pm.expect(x.pais).to.be.null; pm.expect(x.estado).to.be.null; pm.expect(x.ciudad).to.be.null; });",
+                  "pm.collectionVariables.set('id_privacidad', x.id_interaccion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_sin_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Leer la creada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_creada}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_creada}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reemplazar (PUT) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Actualizada', () => { pm.expect(pm.response.json().tema).to.eql('musica'); pm.expect(pm.response.json().etiquetas).to.eql(['musica']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_creada}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_creada}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"musica\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": -0.2,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"musica\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar la creada → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_creada}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_creada}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar la de privacidad → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_privacidad}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_privacidad}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar otra vez → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_creada}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_creada}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Errores de validación",
+      "item": [
+        {
+          "name": "Sentimiento fuera de rango → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Detalles por campo', () => pm.expect(pm.response.json().detalles[0].campo).to.eql('sentimiento'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 1.5,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Usuario inexistente → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U999999\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tipo incorrecto → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": \"alto\",\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "JSON mal formado → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id_usuario\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT de id inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/I9999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "I9999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Estadísticas",
+      "item": [
+        {
+          "name": "Resumen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('total_interacciones', 'usuarios_distintos', 'sentimiento_promedio', 'total_reacciones'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/resumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "resumen"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por tema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('indicador', 'total', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-tema",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-tema"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por canal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('indicador', 'total', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-canal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-canal"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por tipo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('indicador', 'total', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-tipo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-tipo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por etiqueta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('indicador', 'total', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-etiqueta",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-etiqueta"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por pais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('indicador', 'total', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-pais",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-pais"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por sentimiento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('umbrales', 'total', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-sentimiento",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-sentimiento"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Por día",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma de la respuesta', () => pm.expect(pm.response.json()).to.include.keys('zona_horaria', 'datos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-dia",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-dia"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mapa de calor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Matriz 7 x 24', () => { const m = pm.response.json().matriz; pm.expect(m.length).to.eql(7); m.forEach(f => pm.expect(f.length).to.eql(24)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/mapa-calor",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "mapa-calor"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Analista (403 al escribir)",
+      "item": [
+        {
+          "name": "Login analista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve usuario y rol', () => pm.expect(pm.response.json()).to.have.keys('usuario', 'rol'));",
+                  "pm.test('Emite cookie c360_token', () => pm.expect(pm.cookies.has('c360_token')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuario_analista}}\",\n  \"password\": \"{{analista_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "La contraseña se toma de la variable {{analista_password}}, que debes definir en un entorno de Postman (tipo secret). No se guarda en este archivo."
+          }
+        },
+        {
+          "name": "Analista puede leer → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Analista POST → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Analista PUT → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_existente}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_existente}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"{{id_usuario_con_consentimiento}}\",\n  \"canal\": \"Discord\",\n  \"tipo\": \"mensaje\",\n  \"tema\": \"eventos_convenciones\",\n  \"idioma\": \"es\",\n  \"dispositivo\": \"Web\",\n  \"texto\": \"Interacción de prueba creada desde Postman\",\n  \"sentimiento\": 0.42,\n  \"reacciones_recibidas\": 3,\n  \"timestamp\": \"2026-11-20T15:30:00Z\",\n  \"etiquetas\": [\n    \"evento\",\n    \"postman\"\n  ],\n  \"pais\": \"México\",\n  \"estado\": \"Jalisco\",\n  \"ciudad\": \"Guadalajara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Analista DELETE → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interacciones/{{id_existente}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interacciones",
+                "{{id_existente}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Cierre de sesión",
+      "item": [
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "me tras logout → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Cuerpo { error }', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. WebSocket",
+      "description": "Prueba del canal en tiempo real (Fase 5). El formato de colección v2.1 no puede guardar peticiones WebSocket, así que la petición WebSocket se crea a mano en Postman una sola vez:\n\n1. Ejecuta \"Login admin (para WebSocket)\" y luego \"Copiar token de sesión al entorno\". Esto guarda la cookie de sesión en la variable de ENTORNO c360_token (márcala como secret; no se exporta en este archivo).\n2. En Postman: New → WebSocket. URL: ws://localhost:3000/ws\n3. Pestaña Headers: añade  Cookie = c360_token={{c360_token}}\n4. Pulsa Connect. Debe aparecer \"Connected\" y un primer mensaje {\"tipo\":\"indicadores\", \"ts\": ..., \"datos\": {...}}.\n5. Sin desconectar, ejecuta \"Crear interacción → 201\" de la carpeta 3. En el panel de mensajes del WebSocket llega {\"tipo\":\"interaccion_creada\", ...} y, ~250 ms después, {\"tipo\":\"indicadores\", ...} con el total actualizado.\n6. Ejecuta \"Reemplazar (PUT)\" y \"Eliminar la creada\" de la carpeta 3: llegan interaccion_modificada (con datos.anterior) e interaccion_eliminada.\n7. Solo lectura: envía el texto  ping  → responde {\"tipo\":\"pong\"}. Envía cualquier otra cosa (p. ej. {\"tipo\":\"crear\"}) → el servidor cierra con código 1008.\n8. Rechazos: quita el header Cookie y conecta → \"Unexpected server response: 401\". Ejecuta \"Logout\" (carpeta 7) con el socket abierto → se cierra con código 4002 en unos segundos.",
+      "item": [
+        {
+          "name": "Login admin (para WebSocket)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Emite cookie c360_token', () => pm.expect(pm.cookies.has('c360_token')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuario_admin}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "La contraseña viene de la variable de entorno {{admin_password}} (secret). No se guarda en este archivo."
+          }
+        },
+        {
+          "name": "Copiar token de sesión al entorno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sesión activa', () => pm.response.to.have.status(200));",
+                  "const token = pm.cookies.get('c360_token');",
+                  "pm.test('Cookie c360_token disponible', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "// Solo en el ENTORNO (valor actual): no queda dentro del archivo de la colección.",
+                  "if (token) pm.environment.set('c360_token', token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Lee la cookie HttpOnly de la sesión y la copia a la variable de entorno c360_token para usarla en el header Cookie de la petición WebSocket (ws://localhost:3000/ws)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Para decidir (Fase 6)",
+      "description": "Endpoints de solo lectura del dashboard final. Requieren sesión (ejecuta antes un login de la carpeta 1 u 8). Devuelven solo agregados.",
+      "item": [
+        {
+          "name": "Usuarios en riesgo (30 días)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Forma', () => pm.expect(pm.response.json()).to.include.keys('dias','en_riesgo','con_actividad','nunca_activos','porcentaje_en_riesgo'));",
+                  "pm.test('Sin ids ni datos personales', () => pm.expect(pm.response.text()).to.not.match(/Ud{6}|id_usuario|ciudad/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/usuarios-en-riesgo?dias=30",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "usuarios-en-riesgo"
+              ],
+              "query": [
+                {
+                  "key": "dias",
+                  "value": "30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Usuarios en riesgo · dias inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Detalle en dias', () => pm.expect(pm.response.json().detalles[0].campo).to.eql('dias'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/usuarios-en-riesgo?dias=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "usuarios-en-riesgo"
+              ],
+              "query": [
+                {
+                  "key": "dias",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Temas críticos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ordenado por % de negativas', () => { const d = pm.response.json().datos; for (let i = 1; i < d.length; i++) pm.expect(d[i-1].porcentaje_negativas).to.be.at.least(d[i].porcentaje_negativas); });",
+                  "pm.test('Mínimo 5 interacciones', () => pm.response.json().datos.forEach(t => pm.expect(t.total).to.be.at.least(5)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/temas-criticos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "temas-criticos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Usuarios por estado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cuenta usuarios con ubicación', () => { const r = pm.response.json(); pm.expect(r.unidad).to.eql('usuarios'); pm.expect(r.datos.reduce((s, x) => s + x.usuarios, 0)).to.eql(r.total_con_ubicacion); });",
+                  "pm.test('Sin ids ni datos personales', () => pm.expect(pm.response.text()).to.not.match(/Ud{6}|id_usuario|ciudad/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-estado"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtro por canal · resumen de {{canal}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Indica el canal', () => pm.expect(pm.response.json().canal).to.eql(pm.variables.get('canal')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/resumen?canal={{canal}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "canal",
+                  "value": "{{canal}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtro por canal · por-estado de {{canal}} (muestra mínima)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Muestra mínima respetada', () => { if (r.total_con_ubicacion < 3) { pm.expect(r.muestra_insuficiente).to.be.true; pm.expect(r.datos).to.eql([]); } else { r.datos.filter(g => g.pais !== 'Otros').forEach(g => pm.expect(g.usuarios).to.be.at.least(3)); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/por-estado?canal={{canal}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "por-estado"
+              ],
+              "query": [
+                {
+                  "key": "canal",
+                  "value": "{{canal}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtro por canal · canal inexistente → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Detalle en canal', () => pm.expect(pm.response.json().detalles[0].campo).to.eql('canal'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/estadisticas/resumen?canal=MySpace",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "estadisticas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "canal",
+                  "value": "MySpace"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

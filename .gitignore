@@ -1,0 +1,12 @@
+.env
+depurados/
+__pycache__/
+.venv/
+*.pyc
+node_modules/
+.env.*
+!.env.example
+.vscode/
+*.log
+.DS_Store
+coverage/

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Community360 · Cuarentena</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/interacciones.css">
+  <link rel="stylesheet" href="/css/fichas.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <h1 class="marca">Community<span>360</span></h1>
+      <nav class="cabecera-nav" aria-label="Secciones">
+        <a href="/dashboard">Panel</a>
+        <a href="/interacciones">Interacciones</a>
+        <a href="/usuarios">Usuarios</a>
+        <a href="/cuarentena" aria-current="page">Cuarentena</a>
+        <a href="/bitacora">Bitácora</a>
+      </nav>
+      <div class="cabecera-acciones">
+        <span class="usuario">
+          <span id="usuario-actual" class="usuario-nombre">Cargando…</span>
+          <span id="rol-actual" class="rol"></span>
+        </span>
+        <button id="btn-salir" type="button" class="boton boton-fantasma">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="aviso-sesion" class="aviso-sesion" role="alert" hidden>
+    <p id="aviso-sesion-texto"></p>
+    <a class="boton" href="/login">Ir al inicio de sesión</a>
+  </div>
+
+  <main id="contenido" class="contenido">
+    <section class="banda" aria-labelledby="titulo-cuarentena">
+      <div class="banda-cabecera">
+        <h2 id="titulo-cuarentena">Cuarentena del ETL</h2>
+        <span class="banda-nota">Solo lectura. Registros que no entraron a «interacciones» y por qué.</span>
+      </div>
+
+      <div id="c-kpis" class="mini-kpis"></div>
+
+      <article class="tarjeta">
+        <form id="c-filtros" class="filtros" novalidate>
+          <div class="campo">
+            <label for="c-motivo">Motivo</label>
+            <select id="c-motivo"><option value="">Todos</option></select>
+          </div>
+          <div class="campo">
+            <label for="c-usuario">Usuario reportado (ID)</label>
+            <input id="c-usuario" type="text" maxlength="20" placeholder="U005764" autocomplete="off">
+          </div>
+          <div class="acciones-filtro">
+            <button type="submit" class="boton">Buscar</button>
+            <button id="c-limpiar" type="button" class="boton boton-secundario">Limpiar</button>
+          </div>
+        </form>
+        <p id="c-error" class="filtro-error" role="status" hidden></p>
+      </article>
+
+      <article class="tarjeta" id="c-tarjeta" data-estado="cargando">
+        <div class="lista-cabecera">
+          <p id="c-resumen" class="respuesta" role="status" aria-live="polite">Cargando…</p>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla" id="c-tabla">
+            <caption class="solo-lector">Registros en cuarentena</caption>
+            <thead>
+              <tr>
+                <th scope="col">Interacción</th>
+                <th scope="col">Usuario reportado</th>
+                <th scope="col">Canal</th>
+                <th scope="col">Tema</th>
+                <th scope="col">Fecha original</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="solo-lector">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="c-filas"></tbody>
+          </table>
+        </div>
+        <p id="c-vacio" class="estado-texto" hidden>No hay registros con esos filtros.</p>
+        <div class="paginacion">
+          <button id="c-anterior" type="button" class="boton boton-secundario">Anterior</button>
+          <span id="c-pagina" class="sub" role="status" aria-live="polite"></span>
+          <button id="c-siguiente" type="button" class="boton boton-secundario">Siguiente</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="c-dlg" class="dialogo" aria-labelledby="c-dlg-titulo">
+    <h2 id="c-dlg-titulo">Registro en cuarentena</h2>
+    <dl id="c-dlg-datos" class="datos"></dl>
+    <h3 class="titulo-tarjeta">Registro original (tal como llegó)</h3>
+    <pre id="c-dlg-payload" class="payload"></pre>
+    <div class="dialogo-acciones">
+      <button id="c-dlg-cerrar" type="button" class="boton boton-secundario">Cerrar</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/cuarentena.js"></script>
+</body>
+</html>

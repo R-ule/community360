@@ -1,0 +1,29 @@
+{
+  "name": "community360-app",
+  "version": "1.0.0",
+  "description": "Community360 - Fase 3: servidor Express con autenticación contra TiDB Cloud",
+  "private": true,
+  "main": "src/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "seed": "node scripts/crear_cuentas.js",
+    "vendor": "node scripts/copiar_vendor.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6",
+    "ws": "^8.23.0"
+  }
+}
